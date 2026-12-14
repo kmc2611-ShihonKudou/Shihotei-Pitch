@@ -81,7 +81,7 @@ const original = `顔見知りの人に会えば、すぐに相手が誰かわ�
 
 「お寿司の顔見知り」とは、志甫亭の味をよく知るお客さんのことです。一口食べて味に納得できる。そこに、変わらない味への安心感と信頼があると考えました。
 
-では、お客さんは日常の中で、どのように志甫亭の「顔」に出会うのでしょうか。
+では、どこで志甫亭の「顔」に出会うのでしょうか。
 
 まず、志甫亭の「顔」となるロゴには、お寿司そのものをモチーフとして取り入れました。
 
@@ -99,7 +99,7 @@ const original = `顔見知りの人に会えば、すぐに相手が誰かわ�
 
 デコトラの右側面では志甫亭の名前を、左側面では商品の「顔」を印象づけ、背面ではその両方を一つにまとめています。
 
-このように、デザインに統一感を持たせることで、デコトラのコンセプトである「日常の中で、いつもの味の『顔』に出会う。」という言葉のように、さまざまな場面で同じ「顔」に出会い、志甫亭が地域の人々にとって、より馴染みのある、顔見知りのような存在になっていく。
+デコトラのコンセプトである「日常の中で、いつもの味の『顔』に出会う。」という言葉のように、デザインに統一感を持たせることで、志甫亭が地域の人々にとって、より馴染みのある存在になっていく。
 
 そんな志甫亭の「顔」をデザインしました。
 
@@ -117,6 +117,31 @@ function save(k,data){
 }
 const initial=()=>({text:original,bits:Array(original.length).fill(0)})
 let doc=read('script',initial()),selection=null
+// Move retained phrases together with their per-character formatting.
+function updateSavedScript(){
+ const design='デザインに統一感を持たせることで、'
+ const concept='デコトラのコンセプトである「日常の中で、いつもの味の『顔』に出会う。」という言葉のように、'
+ const familiar='志甫亭が地域の人々にとって、より馴染みのある'
+ let changed=false
+ function replace(old,parts){
+  const start=doc.text.indexOf(old)
+  if(start<0)return
+  const bits=parts.flatMap(part=>{
+   const offset=old.indexOf(part)
+   if(offset<0)return Array(part.length).fill(0)
+   return doc.bits.slice(start+offset,start+offset+part.length)
+  })
+  doc.text=doc.text.slice(0,start)+parts.join('')+doc.text.slice(start+old.length)
+  doc.bits.splice(start,old.length,...bits)
+  changed=true
+ }
+ replace('では、お客さんは日常の中で、どのように志甫亭の「顔」に出会うのでしょうか。',
+  ['では、','どこで','志甫亭の「顔」に出会うのでしょうか。'])
+ replace('このように、'+design+concept+'さまざまな場面で同じ「顔」に出会い、'+familiar+'、顔見知りのような存在になっていく。',
+  [concept,design,familiar,'存在になっていく。'])
+ if(changed)save('script',doc)
+}
+updateSavedScript()
 function render(){
  const {text,bits}=doc
  paper.replaceChildren()
